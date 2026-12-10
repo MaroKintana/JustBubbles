@@ -162,3 +162,9 @@ footer .plink{color:var(--mut);font-size:13px}
 .qt{border-left-width:2px;padding-left:18px}
 .qt blockquote{font-style:italic;font-size:clamp(19px,1.9vw,23px);color:#3f7287}
 .qt figcaption{font-size:14px}
+/* ---- Corner bubbles logo ---- */
+.brand .bubs circle{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.brand:hover .bubs circle:nth-child(1){transform:translateY(-2px)}
+.brand:hover .bubs circle:nth-child(2){transform:translateY(-3px);transition-delay:.06s}
+.brand:hover .bubs circle:nth-child(3){transform:translateY(-4px);transition-delay:.12s}
+@media(prefers-reduced-motion:reduce){.brand .bubs circle{transition:none}}
