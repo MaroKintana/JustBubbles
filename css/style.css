@@ -144,3 +144,21 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .mlist li.nopin{border-top:2px solid var(--line);padding-top:16px;margin-top:6px;color:var(--ink)}
 footer .plink{color:var(--mut);font-size:13px}
+/* ---- Featured dive center search ---- */
+.finder{position:relative;max-width:760px;margin:0 0 clamp(36px,5vw,56px)}
+.finder .fl{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.fbox{display:flex;align-items:center;gap:12px;padding:0 20px;border:1.5px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 2px 4px rgba(6,50,74,.05),0 10px 30px rgba(6,50,74,.08);transition:border-color .2s,box-shadow .2s}
+.fbox:focus-within{border-color:var(--star);box-shadow:0 0 0 4px color-mix(in srgb,var(--star) 20%,transparent),0 10px 30px rgba(6,50,74,.08)}
+.fbox svg{width:24px;height:24px;color:var(--mut);flex:none}
+.fbox input{flex:1;border:0;outline:0;background:transparent;min-height:62px;font-size:19px}
+.fres{position:absolute;left:0;right:0;top:100%;margin:8px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(6,50,74,.14);z-index:1100;max-height:420px;overflow:auto}
+.fres li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px}
+.fres li[aria-selected=true],.fres li:hover{background:var(--panel)}
+.fres .fmain{flex:1;text-decoration:none;color:var(--ink)}
+.fres .fmain span{display:block;color:var(--mut);font-size:14px}
+.fres .fact{display:flex;align-items:center;gap:12px;font-size:14px;white-space:nowrap}
+.fres .fnone{color:var(--mut);display:block}
+/* ---- Quieter quote ---- */
+.qt{border-left-width:2px;padding-left:18px}
+.qt blockquote{font-style:italic;font-size:clamp(19px,1.9vw,23px);color:#3f7287}
+.qt figcaption{font-size:14px}

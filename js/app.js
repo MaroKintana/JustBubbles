@@ -97,7 +97,10 @@ function mapInit() {
 // ---------- Pages ----------
 let st = { q: "", sort: "score" }, drawLists = null;
 function home() {
-  view.innerHTML = `<section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="west" aria-pressed="${mv === "west"}">West Coast</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
+  view.innerHTML = `<section class="finder" aria-label="Find a dive center"><label for="find" class="fl">Find a Dive Center to Review</label>
+ <div class="fbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" autocomplete="off" placeholder="Type a dive center's name" role="combobox" aria-expanded="false" aria-controls="fres" aria-autocomplete="list"></div>
+ <ul id="fres" class="fres" role="listbox" hidden></ul></section>
+ <section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="west" aria-pressed="${mv === "west"}">West Coast</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
  <div class="mlist"><h2>Where the Dive Centers Are</h2><p style="margin:4px 0 0;color:var(--mut);font-size:14px">${SHOPS.length} Cozumel dive centers, ${PINNED.length} of them on the map. Tap a bubble to zoom in, or a single shop to review it. <strong id="mhead" style="display:block;color:var(--ink);margin-top:8px"></strong></p><ul id="mshops"></ul></div></div></section>
  <section class="sec"><h2>Reviewed Dive Centers</h2><p class="lead">Cozumel shops rated by beta reviewers.</p>
  <div class="tools"><label class="q">Search<input id="q" type="search" placeholder="Shop name or area" value="${esc(st.q)}"></label>
@@ -119,7 +122,33 @@ function home() {
     mapList();
   };
   q.addEventListener("input", drawLists); so.addEventListener("change", drawLists);
+  finder();
   mapInit(); drawLists();
+}
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function finder() {
+  const inp = document.getElementById("find"), ul = document.getElementById("fres"); if (!inp) return;
+  let hits = [], act = -1;
+  const show = () => {
+    const t = norm(inp.value);
+    if (!t) { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); return; }
+    hits = REAL.map(o => { const n = norm(o.n); return { o, k: n.startsWith(t) ? 0 : n.split(" ").some(w => w.startsWith(t)) ? 1 : n.includes(t) ? 2 : norm(o.w).includes(t) ? 3 : 9 }; })
+      .filter(x => x.k < 9).sort((a, b) => a.k - b.k || a.o.n.localeCompare(b.o.n)).slice(0, 8).map(x => x.o);
+    act = hits.length ? 0 : -1;
+    ul.innerHTML = hits.length ? hits.map((o, i) => { const n = opStats(o.id).rs.length; return `<li role="option" id="fr${i}" aria-selected="${i === act}"><a class="fmain" href="#review-${o.id}"><strong>${esc(o.n)}</strong><span>${esc(o.w)}</span></a><span class="fact">${n ? `<a href="#op-${o.id}">${n} review${n > 1 ? "s" : ""}</a>` : ""}<a class="btn sm" href="#review-${o.id}">Review</a></span></li>`; }).join("")
+      : `<li class="fnone">No dive center by that name yet. Check the spelling, or find it on the map below.</li>`;
+    ul.hidden = false; inp.setAttribute("aria-expanded", "true"); mark();
+  };
+  const mark = () => { ul.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === act)); if (act >= 0) inp.setAttribute("aria-activedescendant", "fr" + act); else inp.removeAttribute("aria-activedescendant"); };
+  inp.addEventListener("input", show);
+  inp.addEventListener("focus", show);
+  inp.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" && hits.length) { act = (act + 1) % hits.length; mark(); e.preventDefault(); }
+    else if (e.key === "ArrowUp" && hits.length) { act = (act - 1 + hits.length) % hits.length; mark(); e.preventDefault(); }
+    else if (e.key === "Enter" && act >= 0) { e.preventDefault(); location.hash = "review-" + hits[act].id; }
+    else if (e.key === "Escape") { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); }
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".finder")) ul.hidden = true; });
 }
 function rate(rs, i) { const c = C[i]; const seen = rs.filter(r => r.a[i] !== "u"); if (!seen.length) return null; const bad = seen.filter(r => c.good ? r.a[i] === "n" : r.a[i] === "y").length; return { bad, seen: seen.length }; }
 function topIssue(rs) {
