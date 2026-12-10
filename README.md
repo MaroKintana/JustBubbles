@@ -18,4 +18,4 @@ Cozumel dive centers, rated just by how they treat the reef. A static site (plai
 ## Custom domain later
 Buy the domain, then add it in GitHub > Settings > Pages > Custom domain and follow GitHub's DNS instructions.
 
-Map tiles: CARTO Voyager (free for non-commercial, low-volume use) with OpenStreetMap data.
+Map tiles: standard OpenStreetMap tiles (no key needed, attribution shown on the map). If traffic grows a lot, switch to a dedicated tile provider.
