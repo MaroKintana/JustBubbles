@@ -142,3 +142,5 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .repmsg{color:var(--mut)}
 /* ---- Bot trap, hidden from people ---- */
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.mlist li.nopin{border-top:2px solid var(--line);padding-top:16px;margin-top:6px;color:var(--ink)}
+footer .plink{color:var(--mut);font-size:13px}
