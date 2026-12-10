@@ -57,7 +57,7 @@ const VIEWS = { west: [[20.355, -87.045], [20.56, -86.905]], island: [[20.255, -
 let mv = "west", map = null, cluster = null;
 const shopLine = sh => {
   const id = "r-" + slug(sh[0]), n = opStats(id).rs.length;
-  return `${sh[5] ? `<a href="${esc(sh[5])}" target="_blank" rel="noopener">${esc(sh[0])}</a>` : esc(sh[0])}<span>${esc(sh[1])}${sh[4] ? " · pinned at its departure marina" : ""}</span><span>${n ? `<a href="#op-${id}">${n} review${n > 1 ? "s" : ""}</a> · ` : ""}<a href="#review-${id}">Review This Shop</a></span>`;
+  return `${sh[5] ? `<a href="${esc(sh[5])}" target="_blank" rel="noopener">${esc(sh[0])}</a>` : esc(sh[0])}${sh[1] || sh[4] ? `<span>${[esc(sh[1]), sh[4] ? "pinned at its departure marina" : ""].filter(Boolean).join(" · ")}</span>` : ""}<span>${n ? `<a href="#op-${id}">${n} review${n > 1 ? "s" : ""}</a> · ` : ""}<a href="#review-${id}">Review This Shop</a></span>`;
 };
 function mapList() {
   const ul = document.getElementById("mshops"), hd = document.getElementById("mhead"); if (!ul || !map) return;
@@ -132,7 +132,7 @@ function finder() {
     hits = REAL.map(o => { const n = norm(o.n); return { o, k: n.startsWith(t) ? 0 : n.split(" ").some(w => w.startsWith(t)) ? 1 : n.includes(t) ? 2 : norm(o.w).includes(t) ? 3 : 9 }; })
       .filter(x => x.k < 9).sort((a, b) => a.k - b.k || a.o.n.localeCompare(b.o.n)).slice(0, 8).map(x => x.o);
     act = hits.length ? 0 : -1;
-    ul.innerHTML = hits.length ? hits.map((o, i) => { const n = opStats(o.id).rs.length; return `<li role="option" id="fr${i}" aria-selected="${i === act}"><a class="fmain" href="#review-${o.id}"><strong>${esc(o.n)}</strong><span>${esc(o.w)}</span></a><span class="fact">${n ? `<a href="#op-${o.id}">${n} review${n > 1 ? "s" : ""}</a>` : ""}<a class="btn sm" href="#review-${o.id}">Review</a></span></li>`; }).join("")
+    ul.innerHTML = hits.length ? hits.map((o, i) => { const n = opStats(o.id).rs.length; return `<li role="option" id="fr${i}" aria-selected="${i === act}"><a class="fmain" href="#review-${o.id}"><strong>${esc(o.n)}</strong>${o.w ? `<span>${esc(o.w)}</span>` : ""}</a><span class="fact">${n ? `<a href="#op-${o.id}">${n} review${n > 1 ? "s" : ""}</a>` : ""}<a class="btn sm" href="#review-${o.id}">Review</a></span></li>`; }).join("")
       : `<li class="fnone">No dive center by that name yet. Check the spelling, or find it on the map below.</li>`;
     ul.hidden = false; inp.setAttribute("aria-expanded", "true"); mark();
   };
@@ -170,7 +170,7 @@ function opPage(id) {
   const list = rs.slice().sort((a, b) => b.d.localeCompare(a.d)).map(r => `<div class="rev"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${esc(r.site)}</strong>${starsBlock(score(r.a), 24)}</div>
   <div class="meta">${esc(r.who)} · dived ${fmtD(r.d)}${r.mine ? " · your review" : ""}</div><p>${esc(r.txt)}</p><div class="chips">${chips(r.a)}</div>${reportBox(r)}</div>`).join("");
   view.innerHTML = `<a class="back" href="#home">← All Operators</a>
- <div class="opgrid"><div class="card"><h1 style="font-size:clamp(28px,3.6vw,40px)">${esc(o.n)}</h1><div class="where" style="color:var(--mut);margin:4px 0 14px">${esc(o.w)}${o.web ? ` · <a href="${esc(o.web)}" target="_blank" rel="noopener">Website</a>` : ""}</div>
+ <div class="opgrid"><div class="card"><h1 style="font-size:clamp(28px,3.6vw,40px)">${esc(o.n)}</h1><div class="where" style="color:var(--mut);margin:4px 0 14px">${[esc(o.w), o.web ? `<a href="${esc(o.web)}" target="_blank" rel="noopener">Website</a>` : ""].filter(Boolean).join(" · ")}</div>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="big">${avg == null ? "–" : avg.toFixed(1)}</span><div>${starsBlock(avg, 40)}<div style="color:var(--mut);font-size:14px">Average of ${rs.length} review${rs.length === 1 ? "" : "s"}</div></div></div>
   <h2 style="margin-top:22px">What Divers Saw</h2><p style="color:var(--mut);font-size:14px;margin:0 0 10px">Share of reviewers, among those who could tell, reporting the good behaviour.</p><div class="rows">${rows}</div>
   <p style="margin-top:18px"><a class="btn" href="#review-${o.id}">Review This Operator</a></p></div>
