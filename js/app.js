@@ -250,6 +250,7 @@ function privacy() {
  <p>When you post a review, everything you type in the form (name or initials, dive site, date, answers and comment) is stored and shown publicly. Use initials if you prefer.</p>
  <p>To stop spam, the site keeps a scrambled code made from your internet address for up to two days, so it can limit how often one visitor posts or reports. Your actual address is not stored.</p>
  <p>Public reviews are backed up twice a week, and each backup copy is kept for up to 90 days. To have your review removed, contact the site owner through the Just Bubbles GitHub page.</p>
+ <p>To count visits, the site uses Cloudflare Web Analytics, which sets no cookies and doesn't track you across other websites. It only records things like which pages were viewed, the country and the type of device.</p>
  <p>The map comes from OpenStreetMap, and fonts come from Google Fonts, so those services see that you loaded the page.</p></div>`;
 }
 const route = quiet => {
