@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Just Bubbles · Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css?v=202612101800">
+<style>
+.adm{max-width:900px;margin:0 auto}
+.adm header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.adm h1{font-size:clamp(28px,4vw,40px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tabs button{min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.ar{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;background:#fff}
+.ar.hid{background:var(--panel);opacity:.85}
+.ar.flag{border-color:var(--star);box-shadow:0 0 0 2px color-mix(in srgb,var(--star) 25%,transparent)}
+.ar .top2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.ar .meta{color:var(--mut);font-size:14px}
+.ar p{margin:8px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.tag.h{background:#e8eef1;color:#40525c}.tag.f{background:color-mix(in srgb,var(--star) 18%,#fff);color:#9a3a10}
+.reps{font-size:14px;color:#9a3a10;margin:6px 0 0}
+.msg{padding:12px 14px;border-radius:10px;background:var(--panel);margin:12px 0}
+form.si{display:flex;gap:10px;flex-wrap:wrap;align-items:end;max-width:560px}
+form.si input{min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;flex:1 1 260px}
+</style>
+</head>
+<body>
+<main class="band"><div class="adm" id="app"><p>Loading…</p></div></main>
+<script src="config.js?v=202612101800"></script>
+<script src="js/data.js?v=202612101800"></script>
+<script src="js/admin.js?v=202612101800"></script>
+</body>
+</html>

@@ -199,7 +199,7 @@ function form(pre) {
  ${C.map((c, i) => `<div class="q1"><div class="ql">${c.t}</div><div class="qh">${c.q}</div><div class="seg" role="radiogroup" aria-label="${c.t}">${["y", "n", "u"].map(v => `<label><input type="radio" name="c${i}" id="c${i}-${v}" value="${v}"${v === "u" ? " checked" : ""}>${ANS[v]}</label>`).join("")}</div></div>`).join("")}
  <label class="fld" style="margin-top:14px">What happened (optional)<textarea id="f-txt" rows="4" maxlength="2000" placeholder="Describe the moment that shaped your answers."></textarea></label>
  <div id="err" role="alert" style="color:var(--bad);min-height:1.5em"></div>
- <p id="dbst" style="font-size:14px;color:var(--mut);margin:0 0 12px">${API ? `Your review will be public. Please don't include anyone's full name or contact details. <a href="#privacy">Privacy</a>` : "Reviews posted here are saved only in this browser for now."}</p><button class="btn" type="submit" id="post">Post Review</button> <button class="btn ghost" type="reset">Clear Answers</button></div>
+ <p id="dbst" style="font-size:14px;color:var(--mut);margin:0 0 12px">${API ? `Your review will be public. Only review dives you took yourself, and leave out people's full names and contact details. <a href="#privacy">Guidelines &amp; Privacy</a>` : "Reviews posted here are saved only in this browser for now."}</p><button class="btn" type="submit" id="post">Post Review</button> <button class="btn ghost" type="reset">Clear Answers</button></div>
  <aside class="card live"><h2>This Review Scores</h2><div style="display:flex;align-items:center;gap:12px"><span class="big" id="lv">5.0</span><span id="ls"></span></div><ul class="sum" id="lsum"></ul>
  <p style="font-size:14px;color:var(--mut);margin:10px 0 0">Starts at 5. Each harmful act or missing good practice takes stars away; the result rounds to the nearest half star.</p></aside></form>`;
   const f = view.querySelector("#rf");
@@ -236,11 +236,20 @@ function how() {
  <div class="card"><h2>Weights per Question</h2><div class="rows">${C.map(c => `<div class="row"><span>${c.good ? "Answered no: " + c.t.toLowerCase() : "Answered yes: " + c.t.toLowerCase()}</span><b>−${c.w}</b><div class="bar"><i style="width:${c.w / 1.5 * 100}%;background:var(--star)"></i></div></div>`).join("")}</div></div></div>`;
 }
 function privacy() {
-  view.innerHTML = `<a class="back" href="#home">← All Operators</a><div style="max-width:62ch"><h1 style="font-size:clamp(30px,4vw,44px);margin-bottom:12px">Privacy</h1>
- <p>Just Bubbles has no accounts and sets no tracking or advertising cookies.</p>
- <p>When you post a review, everything you type in the form (name or initials, dive site, date, answers and comment) is stored and shown publicly. Use initials if you prefer, and please don't include other people's full names or contact details.</p>
- <p>To stop spam, the site keeps a scrambled code made from your internet address for a short while, so it can limit how often one visitor posts or reports. Your actual address is not stored.</p>
- <p>Reviews reported by several visitors are hidden until they are checked. If you want your review removed, contact the site owner through the Just Bubbles GitHub page.</p>
+  view.innerHTML = `<a class="back" href="#home">← All Operators</a><div style="max-width:62ch"><h1 style="font-size:clamp(30px,4vw,44px);margin-bottom:12px">Guidelines &amp; Privacy</h1>
+ <h2 style="font-size:24px;margin:24px 0 8px">Review Guidelines</h2>
+ <ul>
+  <li>Only review dives you took yourself, with the operator you name.</li>
+  <li>Stick to what the crew did around the reef and marine life. Prices, food and boat comfort belong on other review sites.</li>
+  <li>Describe what happened, not who people are. No insults, and no full names, photos or contact details of guides or other divers.</li>
+  <li>One review per dive trip. Don't review a shop you own, work for or compete with.</li>
+ </ul>
+ <p>Any visitor can report a review. Reviews that break these guidelines may be hidden by the site owner. Reviews reported by several visitors are hidden automatically until they are checked.</p>
+ <h2 style="font-size:24px;margin:28px 0 8px">Privacy</h2>
+ <p>Just Bubbles has no visitor accounts and sets no tracking or advertising cookies.</p>
+ <p>When you post a review, everything you type in the form (name or initials, dive site, date, answers and comment) is stored and shown publicly. Use initials if you prefer.</p>
+ <p>To stop spam, the site keeps a scrambled code made from your internet address for up to two days, so it can limit how often one visitor posts or reports. Your actual address is not stored.</p>
+ <p>Public reviews are backed up twice a week, and each backup copy is kept for up to 90 days. To have your review removed, contact the site owner through the Just Bubbles GitHub page.</p>
  <p>The map comes from OpenStreetMap, and fonts come from Google Fonts, so those services see that you loaded the page.</p></div>`;
 }
 const route = quiet => {

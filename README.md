@@ -19,3 +19,14 @@ Cozumel dive centers, rated just by how they treat the reef. A static site (plai
 Buy the domain, then add it in GitHub > Settings > Pages > Custom domain and follow GitHub's DNS instructions.
 
 Map tiles: standard OpenStreetMap tiles (no key needed, attribution shown on the map). If traffic grows a lot, switch to a dedicated tile provider.
+
+## Admin
+- `admin.html` (https://justbubbles.org/admin.html): sign in with an emailed link, see flagged reviews, hide or restore any review. Nothing is deleted.
+- One-time setup: run `supabase/admin.sql` in Supabase's SQL Editor with your email on the last line, and in Supabase > Authentication > URL Configuration set Site URL to `https://justbubbles.org` and add `https://justbubbles.org/admin.html` to Redirect URLs.
+- To add another admin later, run: `insert into public.admins (email) values ('their@email');`
+
+## Backups
+`.github/workflows/backup.yml` downloads all public reviews (JSON + CSV) every Monday and Thursday and keeps each copy for 90 days under GitHub > Actions > Back up reviews. It also stops the free Supabase project from pausing.
+
+## Updating CSS or JS
+Bump the `?v=` number on the links in `index.html` and `admin.html`, so browsers fetch the new files.

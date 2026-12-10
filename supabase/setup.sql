@@ -99,6 +99,17 @@ drop trigger if exists jb_auto_hide on public.reports;
 create trigger jb_auto_hide after insert on public.reports
   for each row execute function public.jb_auto_hide();
 
+-- Spam-limit log: keep only the last 2 days (matches the privacy note).
+create or replace function public.jb_purge_rate_log() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from rate_log where created_at < now() - interval '2 days';
+  return null;
+end $$;
+drop trigger if exists jb_purge_rate_log on public.rate_log;
+create trigger jb_purge_rate_log after insert on public.rate_log
+  for each statement execute function public.jb_purge_rate_log();
+
 -- 4. Row-level security: visitors may read visible reviews, add reviews and
 --    add reports. Nobody on the website can edit or delete anything.
 alter table public.reviews  enable row level security;

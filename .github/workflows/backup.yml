@@ -1,0 +1,29 @@
+# Backs up all public Just Bubbles reviews twice a week (Monday and Thursday).
+# Each run also keeps the free Supabase database from pausing for inactivity.
+# Download a backup: GitHub > Actions > "Back up reviews" > pick a run > Artifacts.
+name: Back up reviews
+on:
+  schedule:
+    - cron: "17 9 * * 1,4"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download reviews
+        run: |
+          URL=$(sed -n 's/.*supabaseUrl: *"\([^"]*\)".*/\1/p' config.js)
+          KEY=$(sed -n 's/.*supabaseKey: *"\([^"]*\)".*/\1/p' config.js)
+          mkdir -p backup
+          curl -sSf "$URL/rest/v1/reviews?select=id,op,who,site,dive_date,answers,txt,created_at&order=created_at.asc&limit=100000" \
+            -H "apikey: $KEY" -o backup/reviews.json
+          jq -r '(["id","shop","name","dive_site","dive_date","answers","comment","posted"]),(.[]|[.id,.op,.who,.site,.dive_date,.answers,.txt,.created_at])|@csv' backup/reviews.json > backup/reviews.csv
+          echo "Backed up $(jq length backup/reviews.json) reviews"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviews-${{ github.run_number }}
+          path: backup/
+          retention-days: 90
