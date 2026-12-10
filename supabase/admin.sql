@@ -32,7 +32,7 @@ grant select (id, review_id, reason, created_at) on public.reports to authentica
 
 -- When the admin restores a review, old reports no longer count toward auto-hiding it.
 alter table public.reviews add column if not exists cleared_at timestamptz;
-grant update (cleared_at) on public.reviews to authenticated;
+grant select (cleared_at), update (cleared_at) on public.reviews to authenticated;
 
 create or replace function public.jb_auto_hide() returns trigger
 language plpgsql security definer set search_path = public as $$
