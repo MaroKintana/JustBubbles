@@ -23,7 +23,7 @@ const api = {
 const KEY = "jb-reviews-v2", REPKEY = "jb-reported", MINEKEY = "jb-mine";
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const REAL = SHOPS.map(s => ({ id: "r-" + slug(s[0]), n: s[0], w: s[1], tag: "Cozumel dive center", real: true, web: /^https:\/\//.test(s[5]) ? s[5] : "" }));
-const ALLOPS = OPS.map(o => ({ ...o, sample: true })).concat(REAL);
+const ALLOPS = REAL;
 const findOp = id => ALLOPS.find(o => o.id === id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const getLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
@@ -35,7 +35,7 @@ const clean = d => {
   const mine = getLS(MINEKEY, []);
   return { id: d.id, op: d.op, who: s(d.who, 60) || "A diver", d: d.dive_date, site: s(d.site, 80) || "Unnamed site", a: d.answers, txt: s(d.txt, 2000) || "No comment added.", remote: true, mine: mine.includes(d.id) };
 };
-const all = () => SEED.map(r => ({ op: r[0], who: r[1], d: r[2], site: r[3], a: r[4], txt: r[5] })).concat(REMOTE, API ? [] : getLS(KEY, []));
+const all = () => REMOTE.concat(API ? [] : getLS(KEY, []));
 const deductions = a => C.map((c, i) => { const v = a[i]; const hit = c.good ? v === "n" : v === "y"; return hit ? c.w : 0; });
 const score = a => Math.max(0, Math.round((5 - deductions(a).reduce((x, y) => x + y, 0)) * 2) / 2);
 const opStats = id => { const rs = all().filter(r => r.op === id); const avg = rs.length ? rs.reduce((s, r) => s + score(r.a), 0) / rs.length : null; return { rs, avg }; };
@@ -102,11 +102,10 @@ function home() {
  <ul id="fres" class="fres" role="listbox" hidden></ul></section>
  <section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="west" aria-pressed="${mv === "west"}">West Coast</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
  <div class="mlist"><h2>Where the Dive Centers Are</h2><p style="margin:4px 0 0;color:var(--mut);font-size:14px">${SHOPS.length} Cozumel dive centers, ${PINNED.length} of them on the map. Tap a bubble to zoom in, or a single shop to review it. <strong id="mhead" style="display:block;color:var(--ink);margin-top:8px"></strong></p><ul id="mshops"></ul></div></div></section>
- <section class="sec"><h2>Reviewed Dive Centers</h2><p class="lead">Cozumel shops rated by beta reviewers.</p>
+ <section class="sec"><h2>Reviewed Dive Centers</h2><p class="lead">Cozumel shops rated by divers.</p>
  <div class="tools"><label class="q">Search<input id="q" type="search" placeholder="Shop name or area" value="${esc(st.q)}"></label>
  <label>Sort by<select id="sort"><option value="score">Highest score</option><option value="reviews">Most reviews</option><option value="name">Name</option></select></label></div>
- <div class="list" id="list"></div></section>
- <section class="sec"><h2>Sample Operators</h2><p class="lead">These operators and their reviews are made up, to show how ratings will look.</p><div class="list" id="slist"></div></section>`;
+ <div class="list" id="list"></div></section>`;
   const q = view.querySelector("#q"), so = view.querySelector("#sort");
   so.value = st.sort;
   const card = o => `<a class="op" href="#op-${o.id}"><div><h3>${esc(o.n)}</h3><div class="where">${esc(o.w)}</div></div>
@@ -114,11 +113,9 @@ function home() {
   <div class="chips">${topIssue(o.rs)}</div></a>`;
   drawLists = () => {
     st = { q: q.value, sort: so.value }; const t = st.q.trim().toLowerCase();
-    let ops = ALLOPS.map(o => ({ ...o, ...opStats(o.id) })).filter(o => (o.sample || o.rs.length) && (!t || (o.n + " " + o.w).toLowerCase().includes(t)));
+    let ops = ALLOPS.map(o => ({ ...o, ...opStats(o.id) })).filter(o => o.rs.length && (!t || (o.n + " " + o.w).toLowerCase().includes(t)));
     ops.sort((a, b) => st.sort === "name" ? a.n.localeCompare(b.n) : st.sort === "reviews" ? b.rs.length - a.rs.length : (b.avg ?? -1) - (a.avg ?? -1));
-    const real = ops.filter(o => !o.sample), smp = ops.filter(o => o.sample);
-    view.querySelector("#list").innerHTML = real.length ? real.map(card).join("") : `<div class="empty">${t ? "No reviewed shops match that search." : DBSTATE === "loading" ? "Loading reviews…" : "No reviews yet. Find a shop on the map above and be the first."}</div>`;
-    view.querySelector("#slist").innerHTML = smp.length ? smp.map(card).join("") : `<div class="empty">No sample operators match that search.</div>`;
+    view.querySelector("#list").innerHTML = ops.length ? ops.map(card).join("") : `<div class="empty">${t ? "No reviewed shops match that search yet. Use the search at the top to review one." : DBSTATE === "loading" ? "Loading reviews…" : DBSTATE === "error" ? "Reviews couldn't load right now. Please refresh in a minute." : "No reviews yet. Search for a dive center above and be the first to review it."}</div>`;
     mapList();
   };
   q.addEventListener("input", drawLists); so.addEventListener("change", drawLists);
@@ -177,7 +174,7 @@ function opPage(id) {
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="big">${avg == null ? "–" : avg.toFixed(1)}</span><div>${starsBlock(avg, 40)}<div style="color:var(--mut);font-size:14px">Average of ${rs.length} review${rs.length === 1 ? "" : "s"}</div></div></div>
   <h2 style="margin-top:22px">What Divers Saw</h2><p style="color:var(--mut);font-size:14px;margin:0 0 10px">Share of reviewers, among those who could tell, reporting the good behaviour.</p><div class="rows">${rows}</div>
   <p style="margin-top:18px"><a class="btn" href="#review-${o.id}">Review This Operator</a></p></div>
- <div class="card"><h2>Reviews</h2>${list || `<div class="empty">${DBSTATE === "loading" ? "Loading reviews…" : "No reviews yet."}</div>`}</div></div>${o.sample ? '<p class="sample">Sample operator and reviews, all invented.</p>' : ""}`;
+ <div class="card"><h2>Reviews</h2>${list || `<div class="empty">${DBSTATE === "loading" ? "Loading reviews…" : `No reviews yet. <a href="#review-${o.id}">Be the first to review ${esc(o.n)}.</a>`}</div>`}</div></div>`;
   view.querySelectorAll(".rep[data-id] button").forEach(b => b.addEventListener("click", async () => {
     const box = b.closest(".rep"), id = box.dataset.id, msg = box.querySelector(".repmsg");
     b.disabled = true; msg.textContent = "Sending…";
@@ -190,7 +187,7 @@ function opPage(id) {
 }
 function form(pre) {
   const op1 = o => `<option value="${o.id}"${o.id === pre ? " selected" : ""}>${esc(o.n)}</option>`;
-  const opts = `<optgroup label="Cozumel dive centers">${REAL.slice().sort((a, b) => a.n.localeCompare(b.n)).map(op1).join("")}</optgroup><optgroup label="Sample operators">${OPS.map(op1).join("")}</optgroup>`;
+  const opts = REAL.slice().sort((a, b) => a.n.localeCompare(b.n)).map(op1).join("");
   const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   view.innerHTML = `<a class="back" href="${pre ? "#op-" + pre : "#home"}">← Back</a><h1 style="font-size:clamp(30px,4vw,44px);margin-bottom:6px">Review an Operator's Reef Manners</h1>
  <p style="color:var(--mut);margin:0 0 18px;max-width:62ch">Answer only what you saw yourself. "Not seen" never counts for or against the operator.</p>
