@@ -168,3 +168,12 @@ footer .plink{color:var(--mut);font-size:13px}
 .brand:hover .bubs circle:nth-child(2){transform:translateY(-3px);transition-delay:.06s}
 .brand:hover .bubs circle:nth-child(3){transform:translateY(-4px);transition-delay:.12s}
 @media(prefers-reduced-motion:reduce){.brand .bubs circle{transition:none}}
+/* ---- One-row menu on phones ---- */
+.navl .sm{display:none}
+@media(max-width:600px){
+ .top{flex-wrap:nowrap;gap:8px}
+ .navl{flex-wrap:nowrap;gap:0}
+ .navl a{padding:10px 8px;font-size:15px;white-space:nowrap}
+ .navl .lg{display:none}.navl .sm{display:inline}
+}
+@media(max-width:350px){.navl a{padding:10px 5px;font-size:14px}.brand svg{width:30px;height:34px}}
