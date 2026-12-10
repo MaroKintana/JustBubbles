@@ -4,7 +4,7 @@
    COLOUR deep sea #06324a band, white ground, sea-star orange #ff7a3d as the one accent
    TYPE Manrope throughout: ExtraLight title, semibold headings, regular body
    LAYOUT laptop: sea band, then list with filters on the left; phone: stacked title, scene, controls, list */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071a24);--ink:light-dark(#0b2230,#e6f2f5);--mut:light-dark(#6f7f88,#9fb7c1);--line:light-dark(#e3eaed,#1d3a48);--panel:light-dark(#f6f9fa,#0c2532);--water:#dff1f7;--land:#f3ead6;--landedge:#d9c9a3;--sea:#06324a;--link:#0b4a6b;--star:#ff7a3d;--teal:light-dark(#0b7c7c,#3cc6c0);--bad:light-dark(#c2361b,#ff8a6e);--good:light-dark(#0b7c5a,#4fd1a0)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b2230;--mut:#6f7f88;--line:#e3eaed;--panel:#f6f9fa;--water:#dff1f7;--land:#f3ead6;--landedge:#d9c9a3;--sea:#06324a;--link:#0b4a6b;--star:#ff7a3d;--teal:#0b7c7c;--bad:#c2361b;--good:#0b7c5a}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
