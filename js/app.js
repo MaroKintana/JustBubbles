@@ -62,7 +62,7 @@ const shopLine = sh => {
 function mapList() {
   const ul = document.getElementById("mshops"), hd = document.getElementById("mhead"); if (!ul || !map) return;
   const b = map.getBounds(), inView = PINNED.filter(sh => b.contains([sh[2], sh[3]])).sort((a, b) => a[0].localeCompare(b[0]));
-  hd.textContent = inView.length === PINNED.length ? "All " + inView.length + " dive centers in view" : inView.length + " dive center" + (inView.length === 1 ? "" : "s") + " in view";
+  hd.textContent = inView.length === PINNED.length ? "" : inView.length + " dive center" + (inView.length === 1 ? "" : "s") + " in view";
   ul.innerHTML = (inView.map(sh => `<li>${shopLine(sh)}</li>`).join("") || `<li>Zoom out or drag the map to find dive centers.</li>`)
     + (UNPINNED.length ? `<li class="nopin"><strong>No Map Pin Yet</strong></li>` + UNPINNED.slice().sort((a, b) => a[0].localeCompare(b[0])).map(sh => `<li>${shopLine(sh)}</li>`).join("") : "");
 }
@@ -101,7 +101,7 @@ function home() {
  <div class="fbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" autocomplete="off" placeholder="Type a dive center's name" role="combobox" aria-expanded="false" aria-controls="fres" aria-autocomplete="list"></div>
  <ul id="fres" class="fres" role="listbox" hidden></ul></section>
  <section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="west" aria-pressed="${mv === "west"}">West Coast</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
- <div class="mlist"><h2>Where the Dive Centers Are</h2><p style="margin:4px 0 0;color:var(--mut);font-size:14px">${SHOPS.length} Cozumel dive centers, ${PINNED.length} of them on the map. Tap a bubble to zoom in, or a single shop to review it. <strong id="mhead" style="display:block;color:var(--ink);margin-top:8px"></strong></p><ul id="mshops"></ul></div></div></section>
+ <div class="mlist"><h2>Where the Dive Centers Are</h2><p style="margin:4px 0 0;color:var(--mut);font-size:14px">Tap a bubble to zoom in, or a single shop to review it. <strong id="mhead" style="display:block;color:var(--ink);margin-top:8px"></strong></p><ul id="mshops"></ul></div></div></section>
  <section class="sec"><h2>Reviewed Dive Centers</h2><p class="lead">Cozumel shops rated by divers.</p>
  <div class="tools"><label class="q">Search<input id="q" type="search" placeholder="Shop name or area" value="${esc(st.q)}"></label>
  <label>Sort by<select id="sort"><option value="score">Highest score</option><option value="reviews">Most reviews</option><option value="name">Name</option></select></label></div>
