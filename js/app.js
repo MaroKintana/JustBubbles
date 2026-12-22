@@ -198,6 +198,7 @@ function form(pre) {
  <label class="hp" aria-hidden="true">Leave this empty<input id="f-web" tabindex="-1" autocomplete="off"></label>
  ${C.map((c, i) => `<div class="q1"><div class="ql">${c.t}</div><div class="qh">${c.q}</div><div class="seg" role="radiogroup" aria-label="${c.t}">${["y", "n", "u"].map(v => `<label><input type="radio" name="c${i}" id="c${i}-${v}" value="${v}"${v === "u" ? " checked" : ""}>${ANS[v]}</label>`).join("")}</div></div>`).join("")}
  <label class="fld" style="margin-top:14px">What happened (optional)<textarea id="f-txt" rows="4" maxlength="2000" placeholder="Describe the moment that shaped your answers."></textarea></label>
+ <label class="cert"><input type="checkbox" id="f-cert" required> <span>I certify that this review is directly from my own experience and I am in no way affiliated with this operator</span></label>
  <div id="err" role="alert" style="color:var(--bad);min-height:1.5em"></div>
  <p id="dbst" style="font-size:14px;color:var(--mut);margin:0 0 12px">${API ? `Your review will be public. Only review dives you took yourself, and leave out people's full names and contact details. <a href="#privacy">Guidelines &amp; Privacy</a>` : "Reviews posted here are saved only in this browser for now."}</p><button class="btn" type="submit" id="post">Post Review</button> <button class="btn ghost" type="reset">Clear Answers</button></div>
  <aside class="card live"><h2>This Review Scores</h2><div style="display:flex;align-items:center;gap:12px"><span class="big" id="lv">5.0</span><span id="ls"></span></div><ul class="sum" id="lsum"></ul>
@@ -215,6 +216,7 @@ function form(pre) {
     const op = f.querySelector("#f-op").value, site = f.querySelector("#f-site").value.trim().slice(0, 80), who = f.querySelector("#f-who").value.trim().slice(0, 60), d = f.querySelector("#f-date").value;
     const a = ans(); if (!op || !site || !who || !d) { err.textContent = "Pick an operator and fill in the site, date and your name."; return; }
     if (/^u+$/.test(a)) { err.textContent = "Answer at least one question with yes or no."; return; }
+    if (!f.querySelector("#f-cert").checked) { err.textContent = "Please tick the box to certify this review is from your own experience."; return; }
     if (d > today) { err.textContent = "The dive date can't be in the future."; return; }
     const txt = f.querySelector("#f-txt").value.trim().slice(0, 2000);
     if (f.querySelector("#f-web").value) { location.hash = "op-" + op; return; } // bot trap

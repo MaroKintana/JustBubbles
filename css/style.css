@@ -177,3 +177,6 @@ footer .plink{color:var(--mut);font-size:13px}
  .navl .lg{display:none}.navl .sm{display:inline}
 }
 @media(max-width:350px){.navl a{padding:10px 5px;font-size:14px}.brand svg{width:30px;height:34px}}
+/* ---- Certification checkbox ---- */
+.cert{display:flex;gap:12px;align-items:flex-start;margin:14px 0 6px;font-size:15px;cursor:pointer;max-width:62ch}
+.cert input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--star)}
