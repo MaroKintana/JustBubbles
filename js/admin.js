@@ -4,7 +4,7 @@ const CFG = window.JB_CONFIG || {}, BASE = (CFG.supabaseUrl || "").replace(/\/+$
 const app = document.getElementById("app"), SK = "jb-admin-session";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const NAMES = Object.fromEntries(SHOPS.map(s => ["r-" + slug(s[0]), s[0]]));
+const NAMES = Object.fromEntries(SHOPS.map(s => ["r-" + slug(s[0]), s[0]]).concat(Object.entries(MERGED).map(([o, k]) => ["r-" + slug(o), k])));
 const score = a => Math.max(0, Math.round((5 - C.reduce((t, c, i) => t + ((c.good ? a[i] === "n" : a[i] === "y") ? c.w : 0), 0)) * 2) / 2);
 let sess = null; try { sess = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) {}
 const save = s => { sess = s; try { s ? localStorage.setItem(SK, JSON.stringify(s)) : localStorage.removeItem(SK); } catch (e) {} };
