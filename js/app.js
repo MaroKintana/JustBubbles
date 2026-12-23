@@ -22,20 +22,23 @@ const api = {
 
 const KEY = "jb-reviews-v2", REPKEY = "jb-reported", MINEKEY = "jb-mine";
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const REAL = SHOPS.map(s => ({ id: "r-" + slug(s[0]), n: s[0], w: s[1], tag: "Cozumel dive center", real: true, web: /^https:\/\//.test(s[5]) ? s[5] : "" }));
+const REAL = SHOPS.map(s => ({ id: "r-" + slug(s[0]), n: s[0], w: s[1], tag: "Cozumel dive center", real: true, aka: Object.keys(MERGED).filter(k => MERGED[k] === s[0]), web: /^https:\/\//.test(s[5]) ? s[5] : "" }));
 const ALLOPS = REAL;
+const ALIAS = Object.fromEntries(Object.entries(MERGED).map(([o, k]) => ["r-" + slug(o), "r-" + slug(k)]));
+const canon = id => Object.hasOwn(ALIAS, id) ? ALIAS[id] : id;
 const findOp = id => ALLOPS.find(o => o.id === id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const getLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 const setLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let REMOTE = [], DBSTATE = API ? "loading" : "off";
 const clean = d => {
+  if (d && typeof d.op === "string") d = { ...d, op: canon(d.op) };
   if (!d || typeof d.answers !== "string" || !/^[ynu]{5}$/.test(d.answers) || !findOp(d.op) || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.dive_date))) return null;
   const s = (v, n) => String(v ?? "").trim().slice(0, n);
   const mine = getLS(MINEKEY, []);
   return { id: d.id, op: d.op, who: s(d.who, 60) || "A diver", d: d.dive_date, site: s(d.site, 80) || "Unnamed site", a: d.answers, txt: s(d.txt, 2000) || "No comment added.", remote: true, mine: mine.includes(d.id) };
 };
-const all = () => REMOTE.concat(API ? [] : getLS(KEY, []));
+const all = () => REMOTE.concat(API ? [] : getLS(KEY, []).map(r => ({ ...r, op: canon(r.op) })));
 const deductions = a => C.map((c, i) => { const v = a[i]; const hit = c.good ? v === "n" : v === "y"; return hit ? c.w : 0; });
 const score = a => Math.max(0, Math.round((5 - deductions(a).reduce((x, y) => x + y, 0)) * 2) / 2);
 const opStats = id => { const rs = all().filter(r => r.op === id); const avg = rs.length ? rs.reduce((s, r) => s + score(r.a), 0) / rs.length : null; return { rs, avg }; };
@@ -113,7 +116,7 @@ function home() {
   <div class="chips">${topIssue(o.rs)}</div></a>`;
   drawLists = () => {
     st = { q: q.value, sort: so.value }; const t = st.q.trim().toLowerCase();
-    let ops = ALLOPS.map(o => ({ ...o, ...opStats(o.id) })).filter(o => o.rs.length && (!t || (o.n + " " + o.w).toLowerCase().includes(t)));
+    let ops = ALLOPS.map(o => ({ ...o, ...opStats(o.id) })).filter(o => o.rs.length && (!t || (o.n + " " + o.aka.join(" ") + " " + o.w).toLowerCase().includes(t)));
     ops.sort((a, b) => st.sort === "name" ? a.n.localeCompare(b.n) : st.sort === "reviews" ? b.rs.length - a.rs.length : (b.avg ?? -1) - (a.avg ?? -1));
     view.querySelector("#list").innerHTML = ops.length ? ops.map(card).join("") : `<div class="empty">${t ? "No reviewed shops match that search yet. Use the search at the top to review one." : DBSTATE === "loading" ? "Loading reviews…" : DBSTATE === "error" ? "Reviews couldn't load right now. Please refresh in a minute." : "No reviews yet. Search for a dive center above and be the first to review it."}</div>`;
     mapList();
@@ -129,10 +132,10 @@ function finder() {
   const show = () => {
     const t = norm(inp.value);
     if (!t) { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); return; }
-    hits = REAL.map(o => { const n = norm(o.n); return { o, k: n.startsWith(t) ? 0 : n.split(" ").some(w => w.startsWith(t)) ? 1 : n.includes(t) ? 2 : norm(o.w).includes(t) ? 3 : 9 }; })
+    hits = REAL.map(o => { const n = norm(o.n); return { o, k: n.startsWith(t) ? 0 : n.split(" ").some(w => w.startsWith(t)) ? 1 : n.includes(t) || o.aka.some(a => norm(a).includes(t)) ? 2 : norm(o.w).includes(t) ? 3 : 9 }; })
       .filter(x => x.k < 9).sort((a, b) => a.k - b.k || a.o.n.localeCompare(b.o.n)).slice(0, 8).map(x => x.o);
     act = hits.length ? 0 : -1;
-    ul.innerHTML = hits.length ? hits.map((o, i) => { const n = opStats(o.id).rs.length; return `<li role="option" id="fr${i}" aria-selected="${i === act}"><a class="fmain" href="#review-${o.id}"><strong>${esc(o.n)}</strong>${o.w ? `<span>${esc(o.w)}</span>` : ""}</a><span class="fact">${n ? `<a href="#op-${o.id}">${n} review${n > 1 ? "s" : ""}</a>` : ""}<a class="btn sm" href="#review-${o.id}">Review</a></span></li>`; }).join("")
+    ul.innerHTML = hits.length ? hits.map((o, i) => { const n = opStats(o.id).rs.length; return `<li role="option" id="fr${i}" aria-selected="${i === act}"><a class="fmain" href="#review-${o.id}"><strong>${esc(o.n)}</strong>${o.w ? `<span>${esc(o.w)}</span>` : ""}${o.aka.length ? `<span>Also listed as ${esc(o.aka.join(", "))}</span>` : ""}</a><span class="fact">${n ? `<a href="#op-${o.id}">${n} review${n > 1 ? "s" : ""}</a>` : ""}<a class="btn sm" href="#review-${o.id}">Review</a></span></li>`; }).join("")
       : `<li class="fnone">No dive center by that name yet. Check the spelling, or find it on the map below.</li>`;
     ul.hidden = false; inp.setAttribute("aria-expanded", "true"); mark();
   };
@@ -257,10 +260,10 @@ function privacy() {
 }
 const route = quiet => {
   const h = location.hash.slice(1); uid = 0; drawLists = null; if (map && !(h === "" || h === "home" || h === "about")) { map.remove(); map = null; }
-  if (h.startsWith("op-")) opPage(h.slice(3)); else if (h.startsWith("review-")) form(h.slice(7)); else if (h === "write") form(""); else if (h === "how") how(); else if (h === "privacy") privacy(); else home();
+  if (h.startsWith("op-")) opPage(canon(h.slice(3))); else if (h.startsWith("review-")) form(canon(h.slice(7))); else if (h === "write") form(""); else if (h === "how") how(); else if (h === "privacy") privacy(); else home();
   if (quiet === true) return; if (h === "about") document.getElementById("about").scrollIntoView(); else if (h && h !== "home") window.scrollTo(0, document.querySelector("main").offsetTop - 8);
 };
-const refresh = () => { const h = location.hash.slice(1); if (drawLists) drawLists(); else if (h.startsWith("op-")) { const y = window.scrollY; opPage(h.slice(3)); window.scrollTo(0, y); } };
+const refresh = () => { const h = location.hash.slice(1); if (drawLists) drawLists(); else if (h.startsWith("op-")) { const y = window.scrollY; opPage(canon(h.slice(3))); window.scrollTo(0, y); } };
 async function load() {
   if (!API) return;
   try { REMOTE = (await api.reviews()).map(clean).filter(Boolean); DBSTATE = "ok"; } catch (e) { DBSTATE = "error"; }
