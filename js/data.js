@@ -2,8 +2,8 @@
 // Built from data/cozumel-dive-operators.csv: every row with "Include on site" = Yes.
 const C=[
  {k:"touch",t:"Guide Touched or Moved Marine Life",q:"Did a guide touch coral or any animal, or move one for a photo?",good:false,w:1.5},
- {k:"invite",t:"Encouraged Divers to Touch",q:"Did staff hand animals to divers, or invite them to hold or pet anything?",good:false,w:1.5},
- {k:"chase",t:"Chased or Crowded Animals",q:"Did the crew chase, block, ride or crowd turtles, rays, eels or other animals?",good:false,w:1.5},
+ {k:"invite",t:"Encouraged Divers to Touch",q:"Did staff hand animals to divers, or invite them to hold or pet anything?",good:false,w:1},
+ {k:"chase",t:"Chased or Crowded Animals",q:"Did the crew chase, block, ride or crowd turtles, rays, eels or other animals?",good:false,w:1},
  {k:"feed",t:"Fed or Baited Wildlife",q:"Did the crew feed fish or use bait to attract animals?",good:false,w:1},
  {k:"correct",t:"Corrected Divers Who Made Contact",q:"If a diver touched the reef or an animal, did the guide step in? Choose not seen if nobody did.",good:true,w:.5}
 ];
