@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://justbubbles.org/">
 <meta property="og:title" content="Just Bubbles">
 <meta property="og:description" content="Cozumel dive centers, rated just by how they treat the reef. Read and share reviews of how dive operators treat marine life.">
-<meta property="og:image" content="https://justbubbles.org/og.png?v=202612281525">
+<meta property="og:image" content="https://justbubbles.org/og.png?v=202612291933">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Just Bubbles: Cozumel dive centers, rated just by how they treat the reef">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=202612281525">
+<link rel="stylesheet" href="css/style.css?v=202612291933">
 <style>.navl .sm{display:none}@media(max-width:600px){.navl .lg{display:none}.navl .sm{display:inline}}</style>
 </head>
 <body>
@@ -77,9 +77,28 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/markercluster/leaflet.markercluster.js"></script>
-<script src="config.js?v=202612281525"></script>
-<script src="js/data.js?v=202612281525"></script>
-<script src="js/app.js?v=202612281525"></script>
-<!-- Cloudflare Web Analytics (cookieless) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ef9307000f5474d8079511d50466d6a"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="config.js?v=202612291933"></script>
+<script src="js/data.js?v=202612291933"></script>
+<script src="js/app.js?v=202612291933"></script>
+<!-- Cloudflare Web Analytics (cookieless). Owner opt-out: open /?dontcountme once per browser; /?countme undoes it. -->
+<script>
+(function(){
+  var K="jb-dontcount", q=location.search, off=false, msg="";
+  try{
+    if(/[?&]dontcountme\b/.test(q)){localStorage.setItem(K,"1");msg="This browser is no longer counted in visitor stats.";}
+    else if(/[?&]countme\b/.test(q)){localStorage.removeItem(K);msg="This browser is counted in visitor stats again.";}
+    off=localStorage.getItem(K)==="1";
+  }catch(e){}
+  if(msg){
+    history.replaceState(null,"",location.pathname+location.hash);
+    var t=document.createElement("div");t.className="jb-toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);
+    setTimeout(function(){t.remove()},6000);
+  }
+  if(off){var f=document.querySelector("footer .wrap");if(f){var m=document.createElement("span");m.className="nocount";m.textContent=" · Not counted";f.appendChild(m);}return;}
+  var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon",'{"token": "4ef9307000f5474d8079511d50466d6a"}');document.body.appendChild(s);
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -180,3 +180,6 @@ footer .plink{color:var(--mut);font-size:13px}
 /* ---- Certification checkbox ---- */
 .cert{display:flex;gap:12px;align-items:flex-start;margin:14px 0 6px;font-size:15px;cursor:pointer;max-width:62ch}
 .cert input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--star)}
+/* ---- Owner "don't count me" notice ---- */
+.jb-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(6,50,74,.3);z-index:3000;font-size:15px;max-width:min(90vw,460px);text-align:center}
+footer .nocount{color:var(--mut);font-size:13px}
