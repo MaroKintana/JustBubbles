@@ -47,7 +47,10 @@ let uid = 0;
 const stars = (v, max = 5) => { uid++; let h = ""; for (let i = 0; i < max; i++) h += star(v - i, i, uid); return h; };
 const starsBlock = (v, s = 20) => `<span class="stars" style="--s:${s}px" role="img" aria-label="${v == null ? "No reviews yet" : v.toFixed(1) + " of 5 sea stars"}">${stars(v ?? 0)}</span>`;
 const fmtD = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
-const chips = a => C.map((c, i) => { const v = a[i]; if (v === "u") return ""; if (c.good) return v === "y" ? `<span class="chip g">${c.t}</span>` : `<span class="chip b">No: ${c.t.toLowerCase()}</span>`; return v === "y" ? `<span class="chip b">${c.t}</span>` : ""; }).join("");
+const PROB = { correct: "Guide Didn't Step In When Divers Made Contact" };
+const prob = c => PROB[c.k] || c.t;
+const GOODSAID = { correct: "said the guide stepped in" };
+const chips = a => C.map((c, i) => { const v = a[i]; if (v === "u") return ""; if (c.good) return v === "y" ? `<span class="chip g">${c.t}</span>` : `<span class="chip b">${prob(c)}</span>`; return v === "y" ? `<span class="chip b">${c.t}</span>` : ""; }).join("");
 const view = document.getElementById("view");
 const defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.style.position = "absolute";
@@ -154,7 +157,7 @@ function rate(rs, i) { const c = C[i]; const seen = rs.filter(r => r.a[i] !== "u
 function topIssue(rs) {
   const iss = C.map((c, i) => ({ c, r: rate(rs, i) })).filter(x => x.r && x.r.bad > 0).sort((a, b) => b.r.bad * b.c.w - a.r.bad * a.c.w);
   if (!iss.length) return "";
-  return iss.slice(0, 1).map(x => `<span class="chip b">${x.c.good ? "No: " + x.c.t.toLowerCase() : x.c.t} · ${x.r.bad} of ${x.r.seen}</span>`).join("");
+  return iss.slice(0, 1).map(x => `<span class="chip b">${prob(x.c)} · ${x.r.bad} of ${x.r.seen}</span>`).join("");
 }
 const REASONS = ["Fake or spam", "Offensive or personal", "Wrong dive center", "Something else"];
 function reportBox(r) {
@@ -165,17 +168,24 @@ function reportBox(r) {
 function opPage(id) {
   const o = findOp(id); if (!o) { home(); return; }
   const { rs, avg } = opStats(id);
+  const n = rs.length, fmtLoss = x => x === 0 ? "0" : "−" + (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
   const rows = C.map((c, i) => {
-    const r = rate(rs, i); if (!r) return `<div class="row"><span>${c.t}</span><b>not seen</b><div class="bar"></div></div>`;
-    const pct = Math.round(100 * (r.seen - r.bad) / r.seen);
-    return `<div class="row"><span>${c.good ? c.t : "Never: " + c.t.toLowerCase()}</span><b>${pct}%</b><div class="bar"><i style="width:${pct}%;background:var(--star)"></i></div></div>`;
+    const bad = rs.filter(r => c.good ? r.a[i] === "n" : r.a[i] === "y").length;
+    const unseen = rs.filter(r => r.a[i] === "u").length, ok = n - bad - unseen;
+    const loss = n ? c.w * bad / n : 0;
+    const seg = (k, v) => v ? `<i class="${k}" style="flex:${v}"></i>` : "";
+    const parts = [bad ? `<b class="sb">${bad} reported it</b>` : "", ok ? `${ok} ${GOODSAID[c.k] || "said no"}` : "", unseen ? `${unseen} didn't see or couldn't tell` : ""].filter(Boolean).join(" · ");
+    return `<div class="lrow${bad ? " hit" : ""}"><div class="lt"><span>${prob(c)}</span><b title="Average sea stars lost per review">${fmtLoss(loss)}</b></div>
+     <div class="sbar" aria-hidden="true">${seg("bad", bad)}${seg("ok", ok)}${seg("un", unseen)}</div><div class="lc">${parts || "No answers yet"}</div></div>`;
   }).join("");
-  const list = rs.slice().sort((a, b) => b.d.localeCompare(a.d)).map(r => `<div class="rev"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${esc(r.site)}</strong>${starsBlock(score(r.a), 24)}</div>
+  const lost = n ? 5 - avg : 0;  const list = rs.slice().sort((a, b) => b.d.localeCompare(a.d)).map(r => `<div class="rev"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${esc(r.site)}</strong>${starsBlock(score(r.a), 24)}</div>
   <div class="meta">${esc(r.who)} · dived ${fmtD(r.d)}${r.mine ? " · your review" : ""}</div><p>${esc(r.txt)}</p><div class="chips">${chips(r.a)}</div>${reportBox(r)}</div>`).join("");
   view.innerHTML = `<a class="back" href="#home">← All Operators</a>
  <div class="opgrid"><div class="card"><h1 style="font-size:clamp(28px,3.6vw,40px)">${esc(o.n)}</h1><div class="where" style="color:var(--mut);margin:4px 0 14px">${[esc(o.w), o.web ? `<a href="${esc(o.web)}" target="_blank" rel="noopener">Website</a>` : ""].filter(Boolean).join(" · ")}</div>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="big">${avg == null ? "–" : avg.toFixed(1)}</span><div>${starsBlock(avg, 40)}<div style="color:var(--mut);font-size:14px">Average of ${rs.length} review${rs.length === 1 ? "" : "s"}</div></div></div>
-  <h2 style="margin-top:22px">What Divers Saw</h2><p style="color:var(--mut);font-size:14px;margin:0 0 10px">Share of reviewers, among those who could tell, reporting the good behaviour.</p><div class="rows">${rows}</div>
+  <h2 style="margin-top:24px">Where Stars Were Lost</h2><p style="color:var(--mut);font-size:14px;margin:0 0 12px">${n ? `Every review starts at 5 sea stars. On average, reviews of this shop lost ${fmtLoss(lost).replace("−", "")} star${Math.abs(lost - 1) < .05 ? "" : "s"}. The number beside each issue is its average cost per review.` : "Every review starts at 5 sea stars and loses stars for each problem a diver reports."}</p>
+  <div class="lkey" aria-hidden="true"><span><i class="bad"></i>Reported</span><span><i class="ok"></i>Didn't happen</span><span><i class="un"></i>Didn't see</span></div>
+  <div class="lrows">${rows}</div>
   <p style="margin-top:18px"><a class="btn" href="#review-${o.id}">Review This Operator</a></p></div>
  <div class="card"><h2>Reviews</h2>${list || `<div class="empty">${DBSTATE === "loading" ? "Loading reviews…" : `No reviews yet. <a href="#review-${o.id}">Be the first to review ${esc(o.n)}.</a>`}</div>`}</div></div>`;
   view.querySelectorAll(".rep[data-id] button").forEach(b => b.addEventListener("click", async () => {
@@ -210,7 +220,7 @@ function form(pre) {
   const ans = () => C.map((c, i) => (f.querySelector(`input[name=c${i}]:checked`) || {}).value || "u").join("");
   const upd = () => {
     const a = ans(), d = deductions(a), s = score(a); view.querySelector("#lv").textContent = s.toFixed(1); view.querySelector("#ls").innerHTML = starsBlock(s, 32);
-    const lines = C.map((c, i) => d[i] ? `<li><span>${c.good ? "No: " + c.t.toLowerCase() : c.t}</span><span>−${d[i]}</span></li>` : "").join("");
+    const lines = C.map((c, i) => d[i] ? `<li><span>${prob(c)}</span><span>−${d[i]}</span></li>` : "").join("");
     view.querySelector("#lsum").innerHTML = `<li><span>Starting score</span><span>5</span></li>${lines || '<li><span>Nothing reported against them</span><span>−0</span></li>'}<li><strong>Score</strong><strong>${s.toFixed(1)}</strong></li>`;
   };
   f.addEventListener("change", upd); f.addEventListener("reset", () => setTimeout(upd, 0)); upd();

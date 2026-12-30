@@ -183,3 +183,16 @@ footer .plink{color:var(--mut);font-size:13px}
 /* ---- Owner "don't count me" notice ---- */
 .jb-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(6,50,74,.3);z-index:3000;font-size:15px;max-width:min(90vw,460px);text-align:center}
 footer .nocount{color:var(--mut);font-size:13px}
+/* ---- Where Stars Were Lost ---- */
+.lrows{display:grid;gap:14px}
+.lrow .lt{display:flex;justify-content:space-between;gap:12px;font-size:15px;align-items:baseline}
+.lrow .lt b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut);font-weight:600}
+.lrow.hit .lt b{color:#c4501d}
+.sbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#eef2f4;margin:6px 0 4px;gap:2px}
+.sbar i,.lkey i{display:block}
+.bad{background:var(--star)}.ok{background:#8fd3c8}.un{background:#dde4e8}
+.lrow .lc{font-size:13px;color:var(--mut)}
+.lrow .lc .sb{color:#9a3a10;font-weight:600}
+.lkey{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:0 0 14px}
+.lkey span{display:inline-flex;align-items:center;gap:6px}
+.lkey i{width:12px;height:8px;border-radius:99px}
