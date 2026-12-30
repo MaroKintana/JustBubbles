@@ -56,8 +56,8 @@ document.body.prepend(defs);
 
 // ---------- Map (Leaflet + OpenStreetMap tiles) ----------
 const PINNED = SHOPS.filter(sh => sh[2] != null && sh[3] != null), UNPINNED = SHOPS.filter(sh => sh[2] == null || sh[3] == null);
-const VIEWS = { west: [[20.355, -87.045], [20.56, -86.905]], island: [[20.255, -87.05], [20.612, -86.715]] };
-let mv = "west", map = null, cluster = null;
+const VIEWS = { town: [[20.486, -86.968], [20.524, -86.932]], island: [[20.255, -87.05], [20.612, -86.715]] };
+let mv = "town", map = null, cluster = null;
 const shopLine = sh => {
   const id = "r-" + slug(sh[0]), n = opStats(id).rs.length;
   return `${sh[5] ? `<a href="${esc(sh[5])}" target="_blank" rel="noopener">${esc(sh[0])}</a>` : esc(sh[0])}${sh[1] || sh[4] ? `<span>${[esc(sh[1]), sh[4] ? "pinned at its departure marina" : ""].filter(Boolean).join(" · ")}</span>` : ""}<span>${n ? `<a href="#op-${id}">${n} review${n > 1 ? "s" : ""}</a> · ` : ""}<a href="#review-${id}">Review This Shop</a></span>`;
@@ -103,7 +103,7 @@ function home() {
   view.innerHTML = `<section class="finder" aria-label="Find a dive center"><label for="find" class="fl">Find a Dive Center to Review</label>
  <div class="fbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" autocomplete="off" placeholder="Type a dive center's name" role="combobox" aria-expanded="false" aria-controls="fres" aria-autocomplete="list"></div>
  <ul id="fres" class="fres" role="listbox" hidden></ul></section>
- <section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="west" aria-pressed="${mv === "west"}">West Coast</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
+ <section class="mapsec" aria-label="Map of dive centers"><div class="mapgrid"><div class="fig map" id="map"><div class="mtog"><button type="button" data-v="town" aria-pressed="${mv === "town"}">San Miguel</button><button type="button" data-v="island" aria-pressed="${mv === "island"}">Whole Island</button></div></div>
  <div class="mlist"><h2>Cozumel Dive Centers</h2><p style="margin:4px 0 0;color:var(--mut);font-size:14px">Tap a bubble to zoom in, or a single shop to review it. <strong id="mhead" style="display:block;color:var(--ink);margin-top:8px"></strong></p><ul id="mshops"></ul></div></div></section>
  <section class="sec"><h2>Reviewed Dive Centers</h2><p class="lead">Cozumel shops rated by divers.</p>
  <div class="tools"><label class="q">Search<input id="q" type="search" placeholder="Shop name or area" value="${esc(st.q)}"></label>
