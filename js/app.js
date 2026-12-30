@@ -262,11 +262,17 @@ function privacy() {
  <p>Any visitor can report a review. Reviews that break these guidelines may be hidden by the site owner. Reviews reported by several visitors are hidden automatically until they are checked.</p>
  <h2 style="font-size:24px;margin:28px 0 8px">Privacy</h2>
  <p>Just Bubbles has no visitor accounts and sets no tracking or advertising cookies.</p>
- <p>When you post a review, everything you type in the form (name or initials, dive site, date, answers and comment) is stored and shown publicly. Use initials if you prefer.</p>
- <p>To stop spam, the site keeps a scrambled code made from your internet address for up to two days, so it can limit how often one visitor posts or reports. Your actual address is not stored.</p>
- <p>Public reviews are backed up twice a week, and each backup copy is kept for up to 90 days. To have your review removed, or for any other question, email <a href="mailto:justbubblescozumel@gmail.com">justbubblescozumel@gmail.com</a>.</p>
- <p>To count visits, the site uses Cloudflare Web Analytics, which sets no cookies and doesn't track you across other websites. It only records things like which pages were viewed, the country and the type of device.</p>
- <p>The map comes from OpenStreetMap, so it sees that you loaded the page. The fonts are served from this site.</p></div>`;
+ <h3 style="font-size:18px;margin:20px 0 6px">What we store</h3>
+ <p><strong>Your review.</strong> Everything you type in the review form (name or initials, dive site, date, answers and comment) is stored and shown publicly, so that other divers can read it. Use initials if you prefer.</p>
+ <p><strong>A spam-protection code.</strong> When you post or report a review, the site turns your internet (IP) address into a scrambled code and keeps it for about two days, so it can limit how often one visitor posts or reports. Your actual IP address is not stored.</p>
+ <p><strong>Reports.</strong> If you report a review, the reason you pick is kept so the site owner can check it.</p>
+ <p><strong>Backups.</strong> Public reviews are backed up twice a week, and each backup copy is kept for up to 90 days.</p>
+ <h3 style="font-size:18px;margin:20px 0 6px">Services that see your IP address</h3>
+ <p>Like any website, loading this one means your browser sends your IP address to the services it uses: GitHub Pages (hosts the site), Supabase (stores reviews), OpenStreetMap (map images) and Cloudflare Web Analytics (counts visits without cookies, recording things like pages viewed, country and device type). The site's fonts are served from the site itself.</p>
+ <h3 style="font-size:18px;margin:20px 0 6px">Why</h3>
+ <p>We use this information only to run the site: to show reviews, prevent spam and abuse, and understand roughly how many people visit. We don't sell it or use it for advertising.</p>
+ <h3 style="font-size:18px;margin:20px 0 6px">Your choices</h3>
+ <p>To see, correct or remove your review or anything else we hold about you, or with any other question, email <a href="mailto:justbubblescozumel@gmail.com">justbubblescozumel@gmail.com</a>.</p></div>`;
 }
 const route = quiet => {
   const h = location.hash.slice(1); uid = 0; drawLists = null; if (map && !(h === "" || h === "home" || h === "about")) { map.remove(); map = null; }
