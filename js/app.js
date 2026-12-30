@@ -174,9 +174,9 @@ function opPage(id) {
     const unseen = rs.filter(r => r.a[i] === "u").length, ok = n - bad - unseen;
     const loss = n ? c.w * bad / n : 0;
     const seg = (k, v) => v ? `<i class="${k}" style="flex:${v}"></i>` : "";
-    const parts = [bad ? `<b class="sb">${bad} reported it</b>` : "", ok ? `${ok} ${GOODSAID[c.k] || "said no"}` : "", unseen ? `${unseen} didn't see or couldn't tell` : ""].filter(Boolean).join(" · ");
+    const parts = [bad ? `<b class="sb">${bad} reported it</b>` : "", ok ? `${ok} ${GOODSAID[c.k] || "said no"}` : ""].filter(Boolean).join(" · ");
     return `<div class="lrow${bad ? " hit" : ""}"><div class="lt"><span>${prob(c)}</span><b title="Average sea stars lost per review">${fmtLoss(loss)}</b></div>
-     <div class="sbar" aria-hidden="true">${seg("bad", bad)}${seg("ok", ok)}${seg("un", unseen)}</div><div class="lc">${parts || "No answers yet"}</div></div>`;
+     <div class="sbar" aria-hidden="true">${seg("bad", bad)}${seg("ok", ok)}</div><div class="lc">${parts || "No answers yet"}</div></div>`;
   }).join("");
   const lost = n ? 5 - avg : 0;  const list = rs.slice().sort((a, b) => b.d.localeCompare(a.d)).map(r => `<div class="rev"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${esc(r.site)}</strong>${starsBlock(score(r.a), 24)}</div>
   <div class="meta">${esc(r.who)} · dived ${fmtD(r.d)}${r.mine ? " · your review" : ""}</div><p>${esc(r.txt)}</p><div class="chips">${chips(r.a)}</div>${reportBox(r)}</div>`).join("");
@@ -184,7 +184,7 @@ function opPage(id) {
  <div class="opgrid"><div class="card"><h1 style="font-size:clamp(28px,3.6vw,40px)">${esc(o.n)}</h1><div class="where" style="color:var(--mut);margin:4px 0 14px">${[esc(o.w), o.web ? `<a href="${esc(o.web)}" target="_blank" rel="noopener">Website</a>` : ""].filter(Boolean).join(" · ")}</div>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="big">${avg == null ? "–" : avg.toFixed(1)}</span><div>${starsBlock(avg, 40)}<div style="color:var(--mut);font-size:14px">Average of ${rs.length} review${rs.length === 1 ? "" : "s"}</div></div></div>
   <h2 style="margin-top:24px">Where Stars Were Lost</h2><p style="color:var(--mut);font-size:14px;margin:0 0 12px">${n ? `Every review starts at 5 sea stars. On average, reviews of this shop lost ${fmtLoss(lost).replace("−", "")} star${Math.abs(lost - 1) < .05 ? "" : "s"}. The number beside each issue is its average cost per review.` : "Every review starts at 5 sea stars and loses stars for each problem a diver reports."}</p>
-  <div class="lkey" aria-hidden="true"><span><i class="bad"></i>Reported</span><span><i class="ok"></i>Didn't happen</span><span><i class="un"></i>Didn't see</span></div>
+  <div class="lkey" aria-hidden="true"><span><i class="bad"></i>Reported</span><span><i class="ok"></i>Didn't happen</span></div>
   <div class="lrows">${rows}</div>
   <p style="margin-top:18px"><a class="btn" href="#review-${o.id}">Review This Operator</a></p></div>
  <div class="card"><h2>Reviews</h2>${list || `<div class="empty">${DBSTATE === "loading" ? "Loading reviews…" : `No reviews yet. <a href="#review-${o.id}">Be the first to review ${esc(o.n)}.</a>`}</div>`}</div></div>`;
