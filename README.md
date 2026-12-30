@@ -6,7 +6,8 @@ Cozumel dive centers, rated just by how they treat the reef. A static site (plai
 - `index.html`, `css/style.css`, `js/app.js`: the site
 - `js/data.js`: the quiz questions and weights, sample operators, and the 58 real Cozumel dive centers (name, address, lat, lng, marina pin, website, temporarily closed)
 - `config.js`: Supabase Project URL and public anon/publishable key. Never put a secret or service_role key here.
-- `supabase/setup.sql`: run once in Supabase's SQL Editor to create the tables, limits and security rules
+- `supabase/setup.sql`: run once in Supabase's SQL Editor to create the tables, limits and security rules; then `supabase/admin.sql` and `supabase/privacy-update.sql`
+- `fonts/`: Manrope, self-hosted (no Google Fonts)
 - `vendor/`: Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 (map library)
 
 ## Abuse protection

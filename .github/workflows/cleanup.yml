@@ -1,0 +1,19 @@
+# Daily: deletes visitor spam-limit codes older than 2 days (see supabase/privacy-update.sql).
+name: Daily privacy cleanup
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete old visitor codes
+        run: |
+          URL=$(sed -n 's/.*supabaseUrl: *"\([^"]*\)".*/\1/p' config.js)
+          KEY=$(sed -n 's/.*supabaseKey: *"\([^"]*\)".*/\1/p' config.js)
+          curl -sSf -X POST "$URL/rest/v1/rpc/jb_purge" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo "Cleanup done"
